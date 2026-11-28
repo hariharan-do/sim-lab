@@ -83,7 +83,7 @@ function IntroStartButton({ game, gameIcon: GameIcon, onStart, soundEnabled }) {
   };
 
   return (
-    <div className="mt-7 flex flex-col items-center lg:absolute lg:-left-10 lg:top-1/2 lg:mt-0 lg:-translate-y-1/2">
+    <div className="relative z-20 mt-2 flex flex-col items-center lg:absolute lg:left-1/2 lg:top-1/2 lg:mt-0 lg:-translate-x-1/2 lg:-translate-y-1/2">
       <motion.button
         type="button"
         aria-label="Start game"
@@ -114,7 +114,7 @@ function IntroStartButton({ game, gameIcon: GameIcon, onStart, soundEnabled }) {
           transformPerspective: 600,
           background: `linear-gradient(to bottom right, ${light}, ${dark})`,
         }}
-        className="relative flex h-20 w-20 touch-manipulation items-center justify-center rounded-full text-white focus:outline-none focus:ring-4 focus:ring-white/80"
+        className="relative flex h-24 w-24 touch-manipulation items-center justify-center rounded-full text-white focus:outline-none focus:ring-4 focus:ring-white/80"
       >
         <motion.span
           aria-hidden="true"
@@ -150,7 +150,7 @@ function IntroStartButton({ game, gameIcon: GameIcon, onStart, soundEnabled }) {
           <GameIcon className="h-9 w-9" />
         </motion.span>
       </motion.button>
-      <span className="mt-2 text-xs font-extrabold tracking-wide" style={{ color: dark }}>
+      <span className="mt-3 text-xs font-extrabold tracking-wide" style={{ color: dark }}>
         Tap to start
       </span>
     </div>
@@ -242,10 +242,16 @@ export default function GameShell({
 
   return (
     <GameSoundContext.Provider value={soundApi}>
-      <div className={`min-h-screen ${phase === 'intro' ? '' : 'pb-14'}`}>
+      <div className={`w-full overflow-x-clip ${phase === 'intro' ? 'min-h-[100dvh]' : 'min-h-screen pb-14'}`}>
         {/* Top Control Bar */}
-        <header className="sticky top-0 z-30 border-b-2 border-white/70 bg-white/80 backdrop-blur-md">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <header
+          className={`z-30 ${
+            phase === 'intro'
+              ? 'absolute inset-x-0 top-0 border-b border-white/40 bg-white/40 backdrop-blur-md'
+              : 'sticky top-0 border-b-2 border-white/70 bg-white/80 backdrop-blur-md'
+          }`}
+        >
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-6 py-3">
             <div className="flex items-center gap-3">
               <Link
                 to="/"
@@ -324,13 +330,7 @@ export default function GameShell({
         </header>
 
         {/* Main Stage */}
-        <main
-          className={
-            phase === 'intro'
-              ? 'w-full'
-              : 'mx-auto max-w-5xl px-4 pt-6 sm:px-6'
-          }
-        >
+        <main className={phase === 'intro' ? '' : 'mx-auto max-w-5xl px-4 pt-6 sm:px-6'}>
           {phase !== 'intro' && (
             <GameArtwork
               game={game}
@@ -345,7 +345,7 @@ export default function GameShell({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.45, ease: 'easeOut' }}
-                className="relative isolate flex min-h-[calc(100vh-5rem)] items-center overflow-hidden px-5 py-8 sm:px-8 lg:min-h-[calc(100svh-5rem)] lg:px-0 lg:py-0"
+                className="relative isolate flex min-h-[100dvh] w-full items-center overflow-x-clip pt-24 pb-12"
               >
                 <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
                   <GameArtwork
@@ -354,38 +354,31 @@ export default function GameShell({
                   />
                   <div className="absolute inset-0 bg-white/30" />
                 </div>
-                <div className="relative z-10 mx-auto grid min-h-[calc(100vh-5rem)] w-full max-w-7xl items-center gap-8 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-2 lg:gap-0">
-                  <div className="mx-auto h-full w-full max-w-md lg:mx-0 lg:max-w-none">
+                <div className="relative z-10 mx-auto grid min-h-[calc(100dvh-9rem)] w-full max-w-7xl grid-cols-1 items-center gap-8 px-6 lg:grid-cols-2 lg:gap-16">
+                  <div className="flex w-full items-center justify-center">
                     <GameArtwork
                       game={game}
-                      className="aspect-[3/4] w-full rounded-3xl shadow-2xl shadow-indigo-950/15 lg:aspect-auto lg:rounded-none lg:shadow-none lg:[mask-image:linear-gradient(to_right,#000_70%,transparent)] lg:[-webkit-mask-image:linear-gradient(to_right,#000_70%,transparent)]"
+                      className="h-[34dvh] max-h-[80dvh] w-full rounded-3xl shadow-2xl shadow-indigo-950/15 [&>img]:object-contain lg:h-[80dvh] lg:rounded-3xl lg:[mask-image:linear-gradient(to_right,#000_70%,transparent)] lg:[-webkit-mask-image:linear-gradient(to_right,#000_70%,transparent)]"
                     />
                   </div>
-                  <div className="relative mx-auto w-full max-w-xl text-center lg:ml-0 lg:pl-12 lg:text-left">
+                  <div className="mx-auto w-full max-w-xl text-center lg:ml-0 lg:pl-16 lg:text-left">
                     <h2
-                      className="text-5xl font-bold leading-tight text-[#6b2d5c] sm:text-6xl lg:text-7xl"
+                      className="max-w-xl text-[clamp(2.5rem,5vw,5rem)] font-bold leading-[1.05] text-[#6b2d5c]"
                       style={{ fontFamily: "'Young Serif', Georgia, serif" }}
                     >
                       {game.title}
                     </h2>
-                    <p className="mt-5 rounded-full bg-white/90 px-6 py-4 text-base font-semibold leading-relaxed text-slate-700 shadow-lg shadow-indigo-950/10 sm:text-lg">
+                    <p className="mt-6 w-fit max-w-xl text-wrap [text-wrap:balance] rounded-full bg-white/90 px-8 py-4 text-lg font-semibold leading-relaxed text-slate-700 shadow-lg shadow-indigo-950/10">
                       {game.description || game.desc}
                     </p>
 
-                    {bestScore > 0 && (
-                      <p className="mt-4 inline-flex items-center gap-1.5 rounded-2xl bg-amber-100 px-4 py-1.5 text-xs font-extrabold text-amber-900">
-                        <Trophy className="h-4 w-4 text-amber-600" />
-                        Your Best Score: {bestScore} / {maxScore}
-                      </p>
-                    )}
-
-                    <IntroStartButton
-                      game={game}
-                      gameIcon={GameIcon}
-                      soundEnabled={soundEnabled}
-                      onStart={onStart}
-                    />
                   </div>
+                  <IntroStartButton
+                    game={game}
+                    gameIcon={GameIcon}
+                    soundEnabled={soundEnabled}
+                    onStart={onStart}
+                  />
                 </div>
               </motion.section>
             )}
