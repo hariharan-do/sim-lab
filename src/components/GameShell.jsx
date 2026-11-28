@@ -3,11 +3,19 @@ import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowLeft,
+  Blocks,
+  BrainCircuit,
   CheckCircle2,
+  Clock,
+  Code2,
+  Cog,
   Play,
   RotateCcw,
-  Sparkles,
+  SearchCheck,
+  ShieldAlert,
+  SlidersHorizontal,
   Star,
+  Table2,
   Trophy,
   Volume2,
   VolumeX,
@@ -50,6 +58,26 @@ export default function GameShell({
   const [soundEnabled, setSoundEnabled] = useState(() => getSoundPref());
   const [bestScore, setBestScore] = useState(() => getBestScore(game.id));
   const [isNewBest, setIsNewBest] = useState(false);
+  const GameIcon = {
+    Blocks,
+    BrainCircuit,
+    Clock,
+    Code2,
+    Cog,
+    SearchCheck,
+    ShieldAlert,
+    SlidersHorizontal,
+    Table2,
+  }[game.icon] || Play;
+
+  useEffect(() => {
+    const fontLink = document.createElement('link');
+    fontLink.href =
+      'https://fonts.googleapis.com/css2?family=Young+Serif&display=swap';
+    fontLink.rel = 'stylesheet';
+    document.head.appendChild(fontLink);
+    return () => fontLink.remove();
+  }, []);
 
   // Save best score whenever the game enters the 'score' phase
   useEffect(() => {
@@ -83,7 +111,7 @@ export default function GameShell({
 
   return (
     <GameSoundContext.Provider value={soundApi}>
-      <div className="min-h-screen pb-14">
+      <div className={`min-h-screen ${phase === 'intro' ? '' : 'pb-14'}`}>
         {/* Top Control Bar */}
         <header className="sticky top-0 z-30 border-b-2 border-white/70 bg-white/80 backdrop-blur-md">
           <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
@@ -96,12 +124,12 @@ export default function GameShell({
                 <ArrowLeft className="h-4 w-4" />
                 Back
               </Link>
-              <div>
+              {phase !== 'intro' && <div>
                 <h1 className="font-display text-lg font-bold leading-tight text-slate-800 sm:text-xl">
                   {game.title}
                 </h1>
                 <p className="text-xs font-semibold text-slate-500">{game.category}</p>
-              </div>
+              </div>}
             </div>
 
             {/* HUD Pills: Score, Best, Sound, Restart */}
@@ -165,51 +193,88 @@ export default function GameShell({
         </header>
 
         {/* Main Stage */}
-        <main className="mx-auto max-w-5xl px-4 pt-6 sm:px-6">
-          <GameArtwork
-            game={game}
-            className="mb-6 aspect-[16/5] w-full rounded-3xl"
-          />
+        <main
+          className={
+            phase === 'intro'
+              ? 'w-full'
+              : 'mx-auto max-w-5xl px-4 pt-6 sm:px-6'
+          }
+        >
+          {phase !== 'intro' && (
+            <GameArtwork
+              game={game}
+              className="mb-6 aspect-[16/5] w-full rounded-3xl"
+            />
+          )}
           <AnimatePresence mode="wait">
             {phase === 'intro' && (
               <motion.section
                 key="intro"
-                initial={{ opacity: 0, y: 14 }}
+                initial={{ opacity: 0, y: 24 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="toy-card mx-auto max-w-2xl bg-gradient-to-b from-white to-lavender-50/70 p-6 text-center sm:p-10"
+                exit={{ opacity: 0, y: -12 }}
+                transition={{ duration: 0.45, ease: 'easeOut' }}
+                className="relative isolate flex min-h-[calc(100vh-5rem)] items-center overflow-hidden px-5 py-8 sm:px-8 lg:min-h-[calc(100svh-5rem)] lg:px-0 lg:py-0"
               >
-                <RobotMascot mood="happy" size={88} />
-                <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-peach-100 px-3 py-1 text-xs font-extrabold text-orange-800">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  {game.category}
-                </span>
-                <h2 className="mt-2 font-display text-3xl font-bold text-slate-800">
-                  {game.title}
-                </h2>
-                <p className="mt-2 text-sm font-semibold text-slate-600 sm:text-base">
-                  {instructions || game.description || game.desc}
-                </p>
+                <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+                  <GameArtwork
+                    game={game}
+                    className="absolute inset-0 h-full w-full scale-110 blur-3xl"
+                  />
+                  <div className="absolute inset-0 bg-white/30" />
+                </div>
+                <div className="relative z-10 mx-auto grid min-h-[calc(100vh-5rem)] w-full max-w-7xl items-center gap-8 lg:min-h-[calc(100svh-5rem)] lg:grid-cols-2 lg:gap-0">
+                  <div className="mx-auto h-full w-full max-w-md lg:mx-0 lg:max-w-none">
+                    <GameArtwork
+                      game={game}
+                      className="aspect-[3/4] w-full rounded-3xl shadow-2xl shadow-indigo-950/15 lg:aspect-auto lg:rounded-none lg:shadow-none lg:[mask-image:linear-gradient(to_right,#000_70%,transparent)] lg:[-webkit-mask-image:linear-gradient(to_right,#000_70%,transparent)]"
+                    />
+                  </div>
+                  <div className="relative mx-auto w-full max-w-xl text-center lg:ml-0 lg:pl-12 lg:text-left">
+                    <h2
+                      className="text-5xl font-bold leading-tight text-[#6b2d5c] sm:text-6xl lg:text-7xl"
+                      style={{ fontFamily: "'Young Serif', Georgia, serif" }}
+                    >
+                      {game.title}
+                    </h2>
+                    <p className="mt-5 rounded-full bg-white/90 px-6 py-4 text-base font-semibold leading-relaxed text-slate-700 shadow-lg shadow-indigo-950/10 sm:text-lg">
+                      {game.description || game.desc}
+                    </p>
 
-                {bestScore > 0 && (
-                  <p className="mt-4 inline-flex items-center gap-1.5 rounded-2xl bg-amber-100 px-4 py-1.5 text-xs font-extrabold text-amber-900">
-                    <Trophy className="h-4 w-4 text-amber-600" />
-                    Your Best Score: {bestScore} / {maxScore}
-                  </p>
-                )}
+                    {bestScore > 0 && (
+                      <p className="mt-4 inline-flex items-center gap-1.5 rounded-2xl bg-amber-100 px-4 py-1.5 text-xs font-extrabold text-amber-900">
+                        <Trophy className="h-4 w-4 text-amber-600" />
+                        Your Best Score: {bestScore} / {maxScore}
+                      </p>
+                    )}
 
-                <div className="mt-7">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      sound.click(soundEnabled);
-                      onStart?.();
-                    }}
-                    className="toy-btn bg-gradient-to-r from-peach-300 to-lavender-300 px-8 py-3.5 text-base text-slate-900 hover:brightness-105"
-                  >
-                    <Play className="h-5 w-5 fill-current" />
-                    Start Simulation
-                  </button>
+                    <div className="mt-7 flex flex-col items-center lg:absolute lg:-left-10 lg:top-1/2 lg:mt-0 lg:-translate-y-1/2">
+                      <motion.button
+                        type="button"
+                        aria-label="Start game"
+                        onClick={() => {
+                          sound.click(soundEnabled);
+                          onStart?.();
+                        }}
+                        className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[#6b2d5c] text-white shadow-xl shadow-[#6b2d5c]/30 transition-colors hover:bg-[#7c386b] focus:outline-none focus:ring-4 focus:ring-white/80"
+                      >
+                        <motion.span
+                          aria-hidden="true"
+                          className="absolute inset-0 rounded-full border-2 border-[#6b2d5c]"
+                          animate={{ scale: [1, 1.45], opacity: [0.8, 0] }}
+                          transition={{
+                            duration: 1.8,
+                            repeat: Infinity,
+                            ease: 'easeOut',
+                          }}
+                        />
+                        <GameIcon className="h-9 w-9" />
+                      </motion.button>
+                      <span className="mt-2 text-xs font-extrabold tracking-wide text-[#6b2d5c]">
+                        Tap to start
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </motion.section>
             )}
