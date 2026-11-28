@@ -1,6 +1,12 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import {
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from 'framer-motion';
 import {
   ArrowLeft,
   Blocks,
@@ -25,6 +31,131 @@ import RobotMascot from './RobotMascot';
 import GameArtwork from './GameArtwork';
 import { sound } from '../utils/sound';
 import { getBestScore, getSoundPref, saveBestScore, setSoundPref } from '../utils/storage';
+import { games } from '../data/games';
+
+const getStartButtonColors = (index) => {
+  const colors = [
+    ['#FF8A7A', '#E5566D'],
+    ['#A78BFA', '#7C5CE0'],
+    ['#60A5FA', '#3B6FE0'],
+    ['#34D3B0', '#12A38A'],
+    ['#FBBF24', '#F08C1A'],
+    ['#F472B6', '#D6459A'],
+    ['#818CF8', '#5159D6'],
+    ['#38BDF8', '#0E8FD0'],
+    ['#86D957', '#4FAE35'],
+    ['#FB923C', '#E8651C'],
+    ['#E879F9', '#B847CC'],
+    ['#B05FA8', '#6B2D5C'],
+  ];
+
+  return colors[index % 12];
+};
+
+function IntroStartButton({ game, gameIcon: GameIcon, onStart, soundEnabled }) {
+  const reduceMotion = useReducedMotion();
+  const [hovered, setHovered] = useState(false);
+  const rotateXValue = useMotionValue(0);
+  const rotateYValue = useMotionValue(0);
+  const rotateX = useSpring(rotateXValue, { stiffness: 300, damping: 22 });
+  const rotateY = useSpring(rotateYValue, { stiffness: 300, damping: 22 });
+  const gameIndex = games.findIndex((entry) => entry.id === game.id);
+  const [light, dark] = getStartButtonColors(Math.max(0, gameIndex));
+  const shadow = hovered ? `0 18px 40px ${dark}66` : `0 10px 24px ${dark}55`;
+
+  const resetTilt = () => {
+    setHovered(false);
+    rotateXValue.set(0);
+    rotateYValue.set(0);
+  };
+
+  const handlePointerEnter = (event) => {
+    if (event.pointerType === 'mouse' && !reduceMotion) setHovered(true);
+  };
+
+  const handlePointerMove = (event) => {
+    if (event.pointerType !== 'mouse' || reduceMotion) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const relativeX = ((event.clientX - bounds.left) / bounds.width) * 2 - 1;
+    const relativeY = ((event.clientY - bounds.top) / bounds.height) * 2 - 1;
+    rotateXValue.set(-relativeY * 12);
+    rotateYValue.set(relativeX * 12);
+  };
+
+  return (
+    <div className="mt-7 flex flex-col items-center lg:absolute lg:-left-10 lg:top-1/2 lg:mt-0 lg:-translate-y-1/2">
+      <motion.button
+        type="button"
+        aria-label="Start game"
+        onClick={() => {
+          sound.click(soundEnabled);
+          onStart?.();
+        }}
+        onPointerEnter={handlePointerEnter}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={resetTilt}
+        onPointerDown={(event) => {
+          if (event.pointerType !== 'mouse') resetTilt();
+        }}
+        animate={{
+          scale: hovered && !reduceMotion ? 1.1 : 1,
+          y: hovered && !reduceMotion ? -4 : 0,
+          boxShadow: shadow,
+        }}
+        whileTap={
+          reduceMotion
+            ? undefined
+            : { scale: 0.94, y: 3, transition: { type: 'spring', stiffness: 500, damping: 20 } }
+        }
+        transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+        style={{
+          rotateX,
+          rotateY,
+          transformPerspective: 600,
+          background: `linear-gradient(to bottom right, ${light}, ${dark})`,
+        }}
+        className="relative flex h-20 w-20 touch-manipulation items-center justify-center rounded-full text-white focus:outline-none focus:ring-4 focus:ring-white/80"
+      >
+        <motion.span
+          aria-hidden="true"
+          className="absolute inset-0 rounded-full border-2"
+          style={{ borderColor: light }}
+          animate={
+            reduceMotion
+              ? { scale: 1, opacity: 0.35 }
+              : { scale: [1, 1.45], opacity: [0.8, 0] }
+          }
+          transition={
+            reduceMotion
+              ? { duration: 0 }
+              : {
+                  duration: hovered ? 1 : 1.8,
+                  repeat: Infinity,
+                  ease: 'easeOut',
+                }
+          }
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 rounded-full"
+          style={{
+            background:
+              'radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.55), transparent 58%)',
+          }}
+        />
+        <motion.span
+          animate={{ rotate: hovered && !reduceMotion ? 8 : 0 }}
+          transition={{ type: 'spring', stiffness: 300, damping: 18 }}
+        >
+          <GameIcon className="h-9 w-9" />
+        </motion.span>
+      </motion.button>
+      <span className="mt-2 text-xs font-extrabold tracking-wide" style={{ color: dark }}>
+        Tap to start
+      </span>
+    </div>
+  );
+}
 
 const GameSoundContext = createContext({
   soundEnabled: true,
@@ -248,32 +379,12 @@ export default function GameShell({
                       </p>
                     )}
 
-                    <div className="mt-7 flex flex-col items-center lg:absolute lg:-left-10 lg:top-1/2 lg:mt-0 lg:-translate-y-1/2">
-                      <motion.button
-                        type="button"
-                        aria-label="Start game"
-                        onClick={() => {
-                          sound.click(soundEnabled);
-                          onStart?.();
-                        }}
-                        className="relative flex h-20 w-20 items-center justify-center rounded-full bg-[#6b2d5c] text-white shadow-xl shadow-[#6b2d5c]/30 transition-colors hover:bg-[#7c386b] focus:outline-none focus:ring-4 focus:ring-white/80"
-                      >
-                        <motion.span
-                          aria-hidden="true"
-                          className="absolute inset-0 rounded-full border-2 border-[#6b2d5c]"
-                          animate={{ scale: [1, 1.45], opacity: [0.8, 0] }}
-                          transition={{
-                            duration: 1.8,
-                            repeat: Infinity,
-                            ease: 'easeOut',
-                          }}
-                        />
-                        <GameIcon className="h-9 w-9" />
-                      </motion.button>
-                      <span className="mt-2 text-xs font-extrabold tracking-wide text-[#6b2d5c]">
-                        Tap to start
-                      </span>
-                    </div>
+                    <IntroStartButton
+                      game={game}
+                      gameIcon={GameIcon}
+                      soundEnabled={soundEnabled}
+                      onStart={onStart}
+                    />
                   </div>
                 </div>
               </motion.section>
