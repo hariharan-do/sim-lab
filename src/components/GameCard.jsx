@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import GameArtwork from './GameArtwork';
 import {
   Blocks,
   BrainCircuit,
@@ -62,18 +63,17 @@ export default function GameCard({ game, index }) {
           handleClick();
         }
       }}
-      className={`toy-card group relative flex flex-col overflow-hidden p-3.5 ${
+      className={`toy-card group relative flex flex-col overflow-hidden p-0 ${
         game.playable
           ? 'cursor-pointer hover:shadow-toy-hover focus:outline-none focus:ring-4 focus:ring-lavender-300'
           : 'cursor-default opacity-80'
       }`}
     >
-      {/* Thumbnail Image */}
-      <div className="relative overflow-hidden rounded-2xl bg-slate-100">
-        <img
-          src={game.image}
-          alt={game.title}
-          className={`h-40 w-full object-cover transition-transform duration-300 ${
+      <div className="relative w-full overflow-hidden rounded-t-3xl">
+        <GameArtwork
+          game={game}
+          loading="lazy"
+          className={`aspect-[3/4] w-full transition-transform duration-300 ${
             game.playable ? 'group-hover:scale-105' : 'grayscale-[25%]'
           }`}
         />
@@ -100,7 +100,7 @@ export default function GameCard({ game, index }) {
       </div>
 
       {/* Card Body */}
-      <div className="flex flex-1 flex-col justify-between px-1.5 pb-1 pt-3.5">
+      <div className="flex flex-1 flex-col justify-between px-5 pb-5 pt-3.5">
         <div>
           <div className="mb-1.5 flex items-center justify-between gap-2">
             <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide text-slate-500">

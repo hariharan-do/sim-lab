@@ -14,6 +14,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import RobotMascot from './RobotMascot';
+import GameArtwork from './GameArtwork';
 import { sound } from '../utils/sound';
 import { getBestScore, getSoundPref, saveBestScore, setSoundPref } from '../utils/storage';
 
@@ -165,6 +166,10 @@ export default function GameShell({
 
         {/* Main Stage */}
         <main className="mx-auto max-w-5xl px-4 pt-6 sm:px-6">
+          <GameArtwork
+            game={game}
+            className="mb-6 aspect-[16/5] w-full rounded-3xl"
+          />
           <AnimatePresence mode="wait">
             {phase === 'intro' && (
               <motion.section
